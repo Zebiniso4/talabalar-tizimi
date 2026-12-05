@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Universitet Talabalarini Boshqarish Tizimi</title>
+  <style>
+    :root {
+      --bg: #eef1f4;
+      --card: #ffffff;
+      --fg: #17222e;
+      --mute: #5b6978;
+      --line: #cfd7df;
+      --acc: #0b5cad;
+      --acc-fg: #ffffff;
+      --ok: #1b7f4b;
+      --warn: #b45309;
+      --err: #b91c1c;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #10161d;
+        --card: #19222c;
+        --fg: #e6edf3;
+        --mute: #8b9bb0;
+        --line: #2d3a48;
+        --acc: #6cb2ff;
+        --acc-fg: #0b141f;
+        --ok: #4ade80;
+        --warn: #fbbf24;
+        --err: #f87171;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #10161d;
+      --card: #19222c;
+      --fg: #e6edf3;
+      --mute: #8b9bb0;
+      --line: #2d3a48;
+      --acc: #6cb2ff;
+      --acc-fg: #0b141f;
+      --ok: #4ade80;
+      --warn: #fbbf24;
+      --err: #f87171;
+    }
+
+    [hidden] { display: none !important; }
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0 16px 32px;
+      background: var(--bg);
+      color: var(--fg);
+      font: 15px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    h1, h2, h3 { margin: 0 0 12px; line-height: 1.25; }
+    h1 { font-size: 1.35rem; }
+    h2 { font-size: 1.15rem; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    #login {
+      max-width: 360px;
+      margin: 12vh auto 0;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--mute);
+      margin-bottom: 4px;
+    }
+
+    input, select, button { font: inherit; }
+
+    input, select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--fg);
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid var(--acc);
+      outline-offset: 1px;
+    }
+
+    .field { margin-bottom: 12px; }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px 14px;
+      background: var(--card);
+      color: var(--fg);
+    }
+
+    button.primary {
+      background: var(--acc);
+      color: var(--acc-fg);
+      border-color: var(--acc);
+      font-weight: 600;
+    }
+
+    button.danger {
+      color: var(--err);
+      border-color: var(--err);
+    }
+
+    button.small {
+      padding: 4px 9px;
+      font-size: 0.85rem;
+    }
+
+    .msg {
+      margin: 10px 0 0;
+      font-size: 0.9rem;
+      color: var(--err);
+      min-height: 1.2em;
+    }
+
+    .hint {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--mute);
+    }
+
+    main {
+      max-width: 1080px;
+      margin: 16px auto 0;
+    }
+
+    header.topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    nav.tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    nav.tabs button[aria-current="true"] {
+      background: var(--acc);
+      color: var(--acc-fg);
+      border-color: var(--acc);
+      font-weight: 600;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .stat-val {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .scroll { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    th { color: var(--mute); font-weight: 600; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid currentColor;
+    }
+
+    .badge.ok { color: var(--ok); }
+    .badge.warn { color: var(--warn); }
+    .badge.err { color: var(--err); }
+
+    footer {
+      max-width: 1080px;
+      margin: 24px auto 0;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--mute);
+    }
+  </style>
+</head>
+<body>
+
+  <section id="login" class="card">
+    <h2>Tizimga kirish</h2>
+    <form id="loginForm">
+      <div class="field">
+        <label for="login-user">Login</label>
+        <input id="login-user" name="username" type="text" autocomplete="username" required autofocus />
+      </div>
+      <div class="field">
+        <label for="login-pass">Parol</label>
+        <input id="login-pass" name="password" type="password" autocomplete="current-password" required />
+      </div>
+      <button id="loginBtn" class="primary" type="submit" style="width:100%;">Kirish</button>
+      <p id="loginMsg" class="msg" role="alert"></p>
+      <p class="hint">Namuna kirish: login <b>admin</b>, parol <b>1234</b></p>
+    </form>
+  </section>
+
+  <main id="app" hidden>
+    <header class="topbar card">
+      <div>
+        <h1>Universitet Talabalarini Boshqarish Tizimi</h1>
+        <span style="font-size:0.85rem; color:var(--mute);">Dekanat va o‘quv bo‘limi paneli</span>
+      </div>
+      <div class="topbar-actions">
+        <button id="themeBtn" type="button">Mavzu</button>
+        <button id="logout" type="button">Chiqish</button>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Bo'limlar">
+      <button type="button" data-tab="sec-students" aria-current="true">Talabalar</button>
+      <button type="button" data-tab="sec-groups">Guruhlar</button>
+      <button type="button" data-tab="sec-grades">Fanlar va Baholar</button>
+      <button type="button" data-tab="sec-attendance">Davomat</button>
+      <button type="button" data-tab="sec-reports">Hisobotlar</button>
+    </nav>
+
+    <section id="sec-students" class="tab-panel grid-2">
+      <div class="card">
+        <h2>Talaba qo‘shish</h2>
+        <form id="studentForm">
+          <div class="field">
+            <label for="stName">F.I.Sh.</label>
+            <input id="stName" required placeholder="Masalan: Azizbek Karimov" />
+          </div>
+          <div class="field">
+            <label for="stCode">Talaba ID</label>
+            <input id="stCode" required placeholder="Masalan: UT-2026-001" />
+          </div>
+          <div class="field">
+            <label for="stGroup">Guruh</label>
+            <select id="stGroup" required></select>
+          </div>
+          <div class="field">
+            <label for="stCourse">Kurs</label>
+            <select id="stCourse">
+              <option value="1">1-kurs</option>
+              <option value="2">2-kurs</option>
+              <option value="3">3-kurs</option>
+              <option value="4">4-kurs</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="stPhone">Telefon</label>
+            <input id="stPhone" required placeholder="+998 90 123 45 67" />
+          </div>
+          <button class="primary" type="submit" style="width:100%;">Qo‘shish</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Talabalar ro‘yxati</h2>
+        <div class="field">
+          <input id="studentSearch" type="search" placeholder="Ism, ID yoki guruh bo‘yicha qidirish..." />
+        </div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>F.I.Sh.</th>
+                <th>Guruh</th>
+                <th>Kurs</th>
+                <th>Holat</th>
+                <th>Amal</th>
+              </tr>
+            </thead>
+            <tbody id="studentTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-groups" class="tab-panel grid-2" hidden>
+      <div class="card">
+        <h2>Guruh qo‘shish</h2>
+        <form id="groupForm">
+          <div class="field">
+            <label for="grName">Guruh nomi</label>
+            <input id="grName" required placeholder="Masalan: KI-21" />
+          </div>
+          <div class="field">
+            <label for="grFaculty">Fakultet / Yo‘nalish</label>
+            <input id="grFaculty" required placeholder="Kompyuter injiniringi" />
+          </div>
+          <div class="field">
+            <label for="grCurator">Guruh kuratori</label>
+            <input id="grCurator" required placeholder="Dots. M. Alimov" />
+          </div>
+          <button class="primary" type="submit" style="width:100%;">Saqlash</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Guruhlar ro‘yxati</h2>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Guruh</th>
+                <th>Fakultet</th>
+                <th>Kurator</th>
+                <th>Talabalar</th>
+                <th>Amal</th>
+              </tr>
+            </thead>
+            <tbody id="groupTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-grades" class="tab-panel grid-2" hidden>
+      <div class="card">
+        <h2>Baho kiritish</h2>
+        <form id="gradeForm">
+          <div class="field">
+            <label for="grStudent">Talaba</label>
+            <select id="grStudent" required></select>
+          </div>
+          <div class="field">
+            <label for="grSubject">Fan nomi</label>
+            <input id="grSubject" required placeholder="Masalan: Algoritmlar va ma’lumotlar" />
+          </div>
+          <div class="field">
+            <label for="grSemester">Semestr</label>
+            <select id="grSemester">
+              <option value="1-semestr">1-semestr</option>
+              <option value="2-semestr">2-semestr</option>
+              <option value="3-semestr">3-semestr</option>
+              <option value="4-semestr">4-semestr</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="grScore">Ball (0–100)</label>
+            <input id="grScore" type="number" min="0" max="100" value="86" required />
+          </div>
+          <button class="primary" type="submit" style="width:100%;">Bahoni saqlash</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Baholar jurnali</h2>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Talaba</th>
+                <th>Fan</th>
+                <th>Semestr</th>
+                <th>Ball</th>
+                <th>Baho</th>
+                <th>Amal</th>
+              </tr>
+            </thead>
+            <tbody id="gradeTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-attendance" class="tab-panel grid-2" hidden>
+      <div class="card">
+        <h2>Davomat belgilash</h2>
+        <form id="attForm">
+          <div class="field">
+            <label for="attStudent">Talaba</label>
+            <select id="attStudent" required></select>
+          </div>
+          <div class="field">
+            <label for="attDate">Sana</label>
+            <input id="attDate" type="date" required />
+          </div>
+          <div class="field">
+            <label for="attSubject">Fan</label>
+            <input id="attSubject" required placeholder="Masalan: Dasturlash asoslari" />
+          </div>
+          <div class="field">
+            <label for="attStatus">Holat</label>
+            <select id="attStatus">
+              <option value="Keldi">Keldi</option>
+              <option value="Kelmadi">Kelmadi</option>
+              <option value="Sababli">Sababli</option>
+            </select>
+          </div>
+          <button class="primary" type="submit" style="width:100%;">Belgilash</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Davomat tarixi</h2>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Sana</th>
+                <th>Talaba</th>
+                <th>Fan</th>
+                <th>Holat</th>
+              </tr>
+            </thead>
+            <tbody id="attTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-reports" class="tab-panel" hidden>
+      <div class="stats" id="reportStats"></div>
+      <div class="card">
+        <h2>Ma’lumotlarni eksport qilish</h2>
+        <p style="color:var(--mute); margin:0 0 12px;">
+          Talabalar ro‘yxatini CSV fayl ko‘rinishida yuklab olishingiz mumkin.
+        </p>
+        <div class="topbar-actions">
+          <button id="exportCsv" class="primary" type="button">Talabalar CSV yuklash</button>
+          <button id="resetDemo" class="danger" type="button">Namuna ma’lumotlarni tiklash</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Yaratuvchi: <strong>Nozima</strong> &middot; Universitet Talabalarini Boshqarish Tizimi
+  </footer>
+
+  <script>
+    const STORAGE_KEY = 'nozima_uni_students_v1';
+
+    const defaultData = () => ({
+      groups: [
+        { id: 1, name: 'KI-21', faculty: 'Kompyuter injiniringi', curator: 'Dots. M. Alimov' },
+        { id: 2, name: 'AT-22', faculty: 'Axborot texnologiyalari', curator: 'Prof. S. Tursunova' }
+      ],
+      students: [
+        { id: 1, code: 'UT-2024-001', name: 'Madina Akbarova', groupId: 1, course: 2, phone: '+998 90 111 22 33', active: true },
+        { id: 2, code: 'UT-2024-002', name: 'Jasurbek Toshmatov', groupId: 1, course: 2, phone: '+998 93 222 33 44', active: true },
+        { id: 3, code: 'UT-2025-014', name: 'Sevara Qodirova', groupId: 2, course: 1, phone: '+998 97 555 66 77', active: false }
+      ],
+      grades: [
+        { id: 1, studentId: 1, subject: 'Algoritmlar va ma’lumotlar', semester: '2-semestr', score: 92 },
+        { id: 2, studentId: 2, subject: 'Ma’lumotlar bazasi', semester: '2-semestr', score: 78 }
+      ],
+      attendance: [
+        { id: 1, studentId: 1, date: new Date().toISOString().slice(0, 10), subject: 'Dasturlash asoslari', status: 'Keldi' },
+        { id: 2, studentId: 2, date: new Date().toISOString().slice(0, 10), subject: 'Dasturlash asoslari', status: 'Sababli' }
+      ]
+    });
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      const d = defaultData();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
+      return d;
+    }
+
+    let state = loadState();
+    const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const nextId = (arr) => (arr.length ? Math.max(...arr.map(x => x.id)) + 1 : 1);
+
+    function scoreToMark(score) {
+      if (score >= 86) return { text: '5 (A’lo)', cls: 'ok' };
+      if (score >= 71) return { text: '4 (Yaxshi)', cls: 'ok' };
+      if (score >= 56) return { text: '3 (Qoniqarli)', cls: 'warn' };
+      return { text: '2 (Qoniqarsiz)', cls: 'err' };
+    }
+
+    const loginSec = document.getElementById('login');
+    const appMain = document.getElementById('app');
+    const loginMsg = document.getElementById('loginMsg');
+
+    function setAuth(loggedIn) {
+      sessionStorage.setItem('nozima_uni_auth', loggedIn ? '1' : '0');
+      loginSec.hidden = loggedIn;
+      appMain.hidden = !loggedIn;
+      if (loggedIn) renderAll();
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const u = document.getElementById('login-user').value.trim();
+      const p = document.getElementById('login-pass').value;
+      if (u === 'admin' && p === '1234') {
+        loginMsg.textContent = '';
+        setAuth(true);
+      } else {
+        loginMsg.textContent = 'Login yoki parol noto‘g‘ri!';
+      }
+    });
+
+    document.getElementById('logout').addEventListener('click', () => setAuth(false));
+
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      const root = document.documentElement;
+      const cur = root.getAttribute('data-theme');
+      root.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+    });
+
+    document.querySelectorAll('nav.tabs button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('nav.tabs button').forEach(b => b.removeAttribute('aria-current'));
+        btn.setAttribute('aria-current', 'true');
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-panel').forEach(p => { p.hidden = p.id !== target; });
+      });
+    });
+
+    document.getElementById('studentForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.students.push({
+        id: nextId(state.students),
+        name: document.getElementById('stName').value.trim(),
+        code: document.getElementById('stCode').value.trim(),
+        groupId: Number(document.getElementById('stGroup').value),
+        course: Number(document.getElementById('stCourse').value),
+        phone: document.getElementById('stPhone').value.trim(),
+        active: true
+      });
+      save();
+      e.target.reset();
+      renderAll();
+    });
+
+    document.getElementById('studentSearch').addEventListener('input', renderStudents);
+
+    function renderStudents() {
+      const stGroupSel = document.getElementById('stGroup');
+      stGroupSel.innerHTML = state.groups.map(g => `<option value="${g.id}">${g.name} (${g.faculty})</option>`).join('');
+
+      const q = document.getElementById('studentSearch').value.trim().toLowerCase();
+      const tbody = document.getElementById('studentTable');
+      tbody.innerHTML = '';
+
+      state.students
+        .filter(s => {
+          const g = state.groups.find(x => x.id === s.groupId);
+          const gName = g ? g.name.toLowerCase() : '';
+          return !q || s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q) || gName.includes(q);
+        })
+        .forEach(s => {
+          const g = state.groups.find(x => x.id === s.groupId);
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${s.code}</td>
+            <td>${s.name}</td>
+            <td>${g ? g.name : '—'}</td>
+            <td>${s.course}-kurs</td>
+            <td><span class="badge ${s.active ? 'ok' : 'warn'}">${s.active ? 'Faol' : 'Ta’tilda'}</span></td>
+            <td>
+              <button class="small" type="button" data-toggle-st="${s.id}">${s.active ? 'Ta’til' : 'Faol'}</button>
+              <button class="small danger" type="button" data-del-st="${s.id}">O‘chirish</button>
+            </td>`;
+          tbody.appendChild(tr);
+        });
+
+      tbody.querySelectorAll('[data-toggle-st]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const st = state.students.find(x => x.id === Number(btn.dataset.toggleSt));
+          if (st) { st.active = !st.active; save(); renderAll(); }
+        });
+      });
+
+      tbody.querySelectorAll('[data-del-st]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.dataset.delSt);
+          state.students = state.students.filter(x => x.id !== id);
+          save();
+          renderAll();
+        });
+      });
+    }
+
+    document.getElementById('groupForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.groups.push({
+        id: nextId(state.groups),
+        name: document.getElementById('grName').value.trim(),
+        faculty: document.getElementById('grFaculty').value.trim(),
+        curator: document.getElementById('grCurator').value.trim()
+      });
+      save();
+      e.target.reset();
+      renderAll();
+    });
+
+    function renderGroups() {
+      const tbody = document.getElementById('groupTable');
+      tbody.innerHTML = '';
+      state.groups.forEach(g => {
+        const count = state.students.filter(s => s.groupId === g.id).length;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${g.name}</td>
+          <td>${g.faculty}</td>
+          <td>${g.curator}</td>
+          <td>${count} nafar</td>
+          <td><button class="small danger" type="button" data-del-gr="${g.id}">O‘chirish</button></td>`;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll('[data-del-gr]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.dataset.delGr);
+          state.groups = state.groups.filter(g => g.id !== id);
+          save();
+          renderAll();
+        });
+      });
+    }
+
+    document.getElementById('gradeForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.grades.push({
+        id: nextId(state.grades),
+        studentId: Number(document.getElementById('grStudent').value),
+        subject: document.getElementById('grSubject').value.trim(),
+        semester: document.getElementById('grSemester').value,
+        score: Number(document.getElementById('grScore').value)
+      });
+      save();
+      document.getElementById('grSubject').value = '';
+      renderAll();
+    });
+
+    function renderGrades() {
+      const grStudentSel = document.getElementById('grStudent');
+      grStudentSel.innerHTML = state.students.map(s => `<option value="${s.id}">${s.name} (${s.code})</option>`).join('');
+
+      const tbody = document.getElementById('gradeTable');
+      tbody.innerHTML = '';
+      state.grades.slice().reverse().forEach(gr => {
+        const st = state.students.find(s => s.id === gr.studentId);
+        const mark = scoreToMark(gr.score);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${st ? st.name : 'O‘chirilgan'}</td>
+          <td>${gr.subject}</td>
+          <td>${gr.semester}</td>
+          <td>${gr.score}</td>
+          <td><span class="badge ${mark.cls}">${mark.text}</span></td>
+          <td><button class="small danger" type="button" data-del-grade="${gr.id}">O‘chirish</button></td>`;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll('[data-del-grade]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.dataset.delGrade);
+          state.grades = state.grades.filter(x => x.id !== id);
+          save();
+          renderAll();
+        });
+      });
+    }
+
+    document.getElementById('attDate').value = new Date().toISOString().slice(0, 10);
+
+    document.getElementById('attForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.attendance.push({
+        id: nextId(state.attendance),
+        studentId: Number(document.getElementById('attStudent').value),
+        date: document.getElementById('attDate').value,
+        subject: document.getElementById('attSubject').value.trim(),
+        status: document.getElementById('attStatus').value
+      });
+      save();
+      document.getElementById('attSubject').value = '';
+      renderAll();
+    });
+
+    function renderAttendance() {
+      const attStudentSel = document.getElementById('attStudent');
+      attStudentSel.innerHTML = state.students.map(s => `<option value="${s.id}">${s.name} (${s.code})</option>`).join('');
+
+      const tbody = document.getElementById('attTable');
+      tbody.innerHTML = '';
+      state.attendance.slice().reverse().forEach(a => {
+        const st = state.students.find(s => s.id === a.studentId);
+        const cls = a.status === 'Keldi' ? 'ok' : (a.status === 'Sababli' ? 'warn' : 'err');
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${a.date}</td>
+          <td>${st ? st.name : 'O‘chirilgan'}</td>
+          <td>${a.subject}</td>
+          <td><span class="badge ${cls}">${a.status}</span></td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderReports() {
+      const total = state.students.length;
+      const active = state.students.filter(s => s.active).length;
+      const avgScore = state.grades.length
+        ? Math.round(state.grades.reduce((s, g) => s + Number(g.score || 0), 0) / state.grades.length)
+        : 0;
+      const presentCount = state.attendance.filter(a => a.status === 'Keldi').length;
+      const attPct = state.attendance.length ? Math.round((presentCount / state.attendance.length) * 100) : 0;
+
+      document.getElementById('reportStats').innerHTML = `
+        <div class="card"><div style="color:var(--mute)">Jami talabalar</div><div class="stat-val">${total}</div></div>
+        <div class="card"><div style="color:var(--mute)">Faol talabalar</div><div class="stat-val">${active}</div></div>
+        <div class="card"><div style="color:var(--mute)">O‘rtacha ball</div><div class="stat-val">${avgScore}</div></div>
+        <div class="card"><div style="color:var(--mute)">Davomat</div><div class="stat-val">${attPct}%</div></div>
+      `;
+    }
+
+    document.getElementById('exportCsv').addEventListener('click', () => {
+      const rows = [['ID', 'F.I.Sh.', 'Guruh', 'Kurs', 'Telefon', 'Holat']];
+      state.students.forEach(s => {
+        const g = state.groups.find(x => x.id === s.groupId);
+        rows.push([s.code, s.name, g ? g.name : '', s.course, s.phone, s.active ? 'Faol' : 'Ta’tilda']);
+      });
+      const csv = rows.map(r => r.map(v => `"${String(v).replaceAll('"', '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'talabalar-royxati.csv';
+      a.click();
+    });
+
+    document.getElementById('resetDemo').addEventListener('click', () => {
+      state = defaultData();
+      save();
+      renderAll();
+    });
+
+    function renderAll() {
+      renderStudents();
+      renderGroups();
+      renderGrades();
+      renderAttendance();
+      renderReports();
+    }
+
+    if (sessionStorage.getItem('nozima_uni_auth') === '1') {
+      setAuth(true);
+    }
+  </script>
+</body>
+</html>
